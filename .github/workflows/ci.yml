@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versões
+        run: |
+          rustc --version
+          cargo --version
+      - name: Testes
+        run: cargo test
+      - name: Compilar release e conferir demo e gráfico
+        run: |
+          cargo build --release
+          chmod +x bin/ara877
+          ./bin/ara877 demo
+          ./bin/ara877 campanha exemplo/campanha-demo.json
+          ./bin/ara877 rolar 2d6+3 --semente 42
+          ./bin/ara877 mapa --semente 877 --svg /tmp/mapa-877.svg
+          ./bin/ara877 grafico /tmp/grafico-877.svg
+          diff assets/grafico.svg /tmp/grafico-877.svg
